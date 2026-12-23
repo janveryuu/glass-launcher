@@ -16,7 +16,9 @@ The opt-in APK uses com.kevin.glasslauncher.duo. Keep the same signing key for u
 Without keystore.properties the project uses the local Android debug key. Never publish this build.
 Normal builds retain the original launcher and ID.
 
-The fixed dock uses only YouTube for Android TV and TCL BrowseHere. Left and Right move focus.
+The fixed dock uses YouTube for Android TV and [TV Bro](https://github.com/truefedex/tv-bro/releases/tag/v3.2.0).
+Use the WebView-only generic geckoExcluded build on this TV. If TV Bro is absent or disabled,
+the dock falls back to TCL BrowseHere when available. Only one browser appears. Left and Right move focus.
 OK opens the app. Hold OK for Quick Controls, or move up to the clock. An absent app has no tile.
 The clock keeps settings accessible. Android Settings can still launch other apps. This is not kiosk mode.
 

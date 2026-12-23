@@ -51,7 +51,7 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
         scope.launch(Dispatchers.IO) {
             mutex.withLock {
                 if (BuildConfig.TWO_APP_HOME) {
-                    val allowed = setOf(YOUTUBE_TV, TCL_BROWSER)
+                    val allowed = setOf(YOUTUBE_TV, TV_BRO, TCL_BROWSER)
                     val candidates = mergeApps(
                         query(Intent.CATEGORY_LEANBACK_LAUNCHER, true, allowed),
                         query(Intent.CATEGORY_LAUNCHER, false, allowed),

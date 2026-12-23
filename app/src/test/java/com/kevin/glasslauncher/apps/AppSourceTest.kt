@@ -51,6 +51,16 @@ class TwoAppSelectionTest {
     private val tv = AppEntry(TCL_BROWSER, "Main", "Browser", true)
     private val apps = listOf(phone, tv, video, AppEntry("extra", "Main", "YouTube", true))
 
+    @Test fun tvBroReplacesBrowseHereInEitherDiscoveryOrder() {
+        val bro = AppEntry(TV_BRO, "Main", "TV Bro", true)
+        val both = apps + bro
+        assertEquals(listOf(video, bro), selectTvApps(both))
+        assertEquals(listOf(video, bro), selectTvApps(both.reversed()))
+        assertEquals(listOf(video, bro), selectTvApps(both - tv))
+        assertEquals(listOf(bro), selectTvApps(both - video))
+        assertEquals(listOf(video, tv), selectTvApps(both - bro))
+    }
+
     @Test fun onlyVerifiedPackagesInStableOrder() {
         assertEquals(listOf(video, tv), selectTvApps(apps))
         assertEquals(listOf(video, tv), selectTvApps(apps.reversed()))
