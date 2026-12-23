@@ -35,6 +35,7 @@ fun Dock(
     movingKey: String?,
     onFocusEnter: () -> Unit,
     modifier: Modifier = Modifier,
+    fillEmptySlots: Boolean = true,
 ) {
     val first = remember { FocusRequester() }
     LaunchedEffect(focus.wantFirst, apps.isNotEmpty()) {
@@ -72,7 +73,7 @@ fun Dock(
                 )
             }
         }
-        repeat(HomeLayout.COLUMNS - apps.size) { Spacer(Modifier.weight(1f)) }
+        if (fillEmptySlots) repeat(HomeLayout.COLUMNS - apps.size) { Spacer(Modifier.weight(1f)) }
     }
 }
 

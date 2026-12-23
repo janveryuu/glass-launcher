@@ -11,3 +11,13 @@ fun mergeApps(leanback: List<AppEntry>, launcher: List<AppEntry>, selfPackage: S
     byPackage.remove(selfPackage)
     return byPackage.values.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.label })
 }
+
+const val YOUTUBE_TV = "com.google.android.youtube.tv"
+
+const val TCL_BROWSER = "com.tcl.browser"
+
+/** Stable order, independent of usage, display language, and other installed browsers. */
+fun selectTvApps(apps: List<AppEntry>): List<AppEntry> = listOfNotNull(
+    apps.firstOrNull { it.packageName == YOUTUBE_TV },
+    apps.firstOrNull { it.packageName == TCL_BROWSER },
+)

@@ -16,6 +16,7 @@ data class HomeState(
     val clock24: Boolean,
     val topShelf: Boolean,
     val appBackdrop: Boolean,
+    val fixedDock: Boolean = false,
 )
 
 /**

@@ -44,3 +44,21 @@ class AppSourceTest {
         assertEquals("a/a.Main", app("a", "A", true).key)
     }
 }
+
+class TwoAppSelectionTest {
+    private val video = AppEntry(YOUTUBE_TV, "Main", "YouTube", true)
+    private val phone = AppEntry("phone", "Main", "Phone", false)
+    private val tv = AppEntry(TCL_BROWSER, "Main", "Browser", true)
+    private val apps = listOf(phone, tv, video, AppEntry("extra", "Main", "YouTube", true))
+
+    @Test fun onlyVerifiedPackagesInStableOrder() {
+        assertEquals(listOf(video, tv), selectTvApps(apps))
+        assertEquals(listOf(video, tv), selectTvApps(apps.reversed()))
+    }
+
+    @Test fun missingAppsNeverExposeUnrelatedPackages() {
+        assertEquals(listOf(video), selectTvApps(apps - tv))
+        assertEquals(listOf(tv), selectTvApps(apps - video))
+        assertEquals(emptyList<AppEntry>(), selectTvApps(apps - video - tv))
+    }
+}

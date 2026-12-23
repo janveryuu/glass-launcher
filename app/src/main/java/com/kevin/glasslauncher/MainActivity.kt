@@ -59,8 +59,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        container.apps.refresh()
-        container.updates.checkIfDue()
+        if (!BuildConfig.TWO_APP_HOME || container.apps.apps.value != null) container.apps.refresh()
+        if (!BuildConfig.TWO_APP_HOME) container.updates.checkIfDue()
     }
 
     override fun onStop() {
@@ -81,7 +81,7 @@ class MainActivity : ComponentActivity() {
 
     private fun launch(app: AppEntry) {
         if (container.apps.launch(this, app)) {
-            lifecycleScope.launch { container.prefs.recordLaunch(app.key) }
+            if (!BuildConfig.TWO_APP_HOME) lifecycleScope.launch { container.prefs.recordLaunch(app.key) }
         } else {
             Toast.makeText(this, getString(R.string.cannot_open, app.label), Toast.LENGTH_SHORT).show()
         }

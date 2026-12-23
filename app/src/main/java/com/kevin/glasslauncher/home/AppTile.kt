@@ -1,6 +1,7 @@
 package com.kevin.glasslauncher.home
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -25,6 +26,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onPlaced
@@ -39,6 +41,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kevin.glasslauncher.BuildConfig
+import com.kevin.glasslauncher.motion.Motion
 import com.kevin.glasslauncher.apps.AppEntry
 import com.kevin.glasslauncher.apps.BannerCache
 import com.kevin.glasslauncher.edit.TileHandle
@@ -114,13 +118,25 @@ private fun TileFrame(
         if (value == null) value = art.load(app)
     }
     var focused by remember { mutableStateOf(false) }
-    val shown by animateFloatAsState(if (focused) 1f else 0f, label = "name")
+    val target = if (focused) 1f else 0f
+    // On the TCL, only animate the cached tile layer. Keep text and glass out of the frame loop.
+    val nameFade = if (BuildConfig.TWO_APP_HOME) null else animateFloatAsState(target, label = "name")
+    val lift = if (BuildConfig.TWO_APP_HOME) {
+        val progress by animateFloatAsState(target, tween(160), label = "dock lift")
+        Modifier.graphicsLayer {
+            scaleX = 1f + (Motion.FOCUS_SCALE - 1f) * progress
+            scaleY = scaleX
+            shape = HomeLayout.TileShape
+            clip = true
+        }
+    } else Modifier.focusMotion(tracker, HomeLayout.TileShape)
     val names = rememberTextMeasurer()
     Box(
         modifier
             .onFocusChanged { focused = it.isFocused }
             .drawWithContent {
                 drawContent()
+                val shown = nameFade?.value ?: target
                 if (shown > 0f) {
                     val name = names.measure(
                         app.label, NameStyle, overflow = TextOverflow.Ellipsis, maxLines = 1,
@@ -131,7 +147,7 @@ private fun TileFrame(
             }
             // One merged node outside the focus layer, so tests and layout checks see unscaled bounds.
             .semantics(mergeDescendants = true) {}
-            .focusMotion(tracker, HomeLayout.TileShape)
+            .then(lift)
             .then(if (onLongClick != null) Modifier.selectPress(onClick, onLongClick) else Modifier)
             .combinedClickable(interactionSource = null, indication = null, onLongClick = onLongClick, onClick = onClick)
             .drawBehind {

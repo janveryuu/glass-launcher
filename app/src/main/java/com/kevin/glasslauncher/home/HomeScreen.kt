@@ -2,6 +2,11 @@ package com.kevin.glasslauncher.home
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import com.kevin.glasslauncher.apps.TileSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -64,6 +69,21 @@ private fun HomeScreen(
     onOpenControls: () -> Unit,
     onOpenWeather: () -> Unit,
 ) {
+    if (state.fixedDock) {
+        val focus = remember { DockFocus() }
+        val tracker = remember { DirectionTracker() }
+        val launch by rememberUpdatedState(onLaunch)
+        val controls by rememberUpdatedState(onOpenControls)
+        val env = remember(container.banners, focusMemory) {
+            TileEnv(BannerArtSource(container.banners), tracker, { launch(it) }, { _, _, _ -> controls() }, focusMemory)
+        }
+        LaunchedEffect(homeSignals) { homeSignals.collect { focus.wantFirst = true } }
+        Box(Modifier.fillMaxSize().trackDirection(tracker).padding(horizontal = HomeLayout.SidePadding)) {
+            HomeTop(state, focus, container.banners, tracker, onLaunch, controlsOpen, onOpenControls, onOpenWeather, focusMemory)
+            FixedDock(state.dock, env, focus, Modifier.align(Alignment.BottomCenter))
+        }
+        return
+    }
     val grid = rememberLazyGridState()
     val tracker = remember { DirectionTracker() }
     val dockFocus = remember { DockFocus() }
@@ -143,5 +163,17 @@ private fun Backdrop(grid: LazyGridState, dockFocus: DockFocus, banners: BannerC
         banners,
         underlay,
         Modifier.fillMaxWidth().height(topAreaHeight(topShelf) + HomeLayout.RowGap),
+    )
+}
+
+
+@Composable
+internal fun FixedDock(apps: List<AppEntry>, env: TileEnv, focus: DockFocus, modifier: Modifier = Modifier) {
+    if (apps.isEmpty()) return
+    val width = TileSize.WIDTH_DP.dp * apps.size + HomeLayout.TileGap * (apps.size - 1)
+    Dock(
+        apps, env, focus, movingKey = null, onFocusEnter = {},
+        modifier = modifier.padding(bottom = HomeLayout.BottomPadding).width(width),
+        fillEmptySlots = false,
     )
 }

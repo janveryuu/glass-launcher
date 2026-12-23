@@ -1,5 +1,6 @@
 package com.kevin.glasslauncher.home
 
+import com.kevin.glasslauncher.BuildConfig
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
@@ -19,7 +20,12 @@ import kotlinx.coroutines.flow.stateIn
 /** Home screen state: installed apps + saved prefs + screen time; null until apps and prefs have loaded. */
 class HomeViewModel(apps: AppRepository, prefs: LauncherPrefs) : ViewModel() {
     val state: StateFlow<HomeState?> = combine(apps.apps.filterNotNull(), prefs.prefs, apps.usage) { list, p, usage ->
-        buildHomeState(list, p, usage = usage)
+        if (BuildConfig.TWO_APP_HOME) {
+            HomeState(
+                dock = list, dockSize = 2, grid = emptyList(), recents = emptyList(),
+                look = p.look, clock24 = p.clock24, topShelf = false, appBackdrop = false, fixedDock = true,
+            )
+        } else buildHomeState(list, p, usage = usage)
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     companion object {

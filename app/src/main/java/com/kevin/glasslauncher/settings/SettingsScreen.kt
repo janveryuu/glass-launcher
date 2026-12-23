@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kevin.glasslauncher.AppContainer
 import com.kevin.glasslauncher.BuildConfig
+import com.kevin.glasslauncher.R
 import com.kevin.glasslauncher.settings.backup.BackupPage
 import com.kevin.glasslauncher.settings.ui.GlassPanel
 import com.kevin.glasslauncher.settings.ui.SettingsPanelWidth
@@ -64,7 +65,15 @@ fun SettingsScreen(
             SettingsPage.Main -> MainSettingsPage(
                 sections = settingsSections(
                     current, confirmingReset, BuildConfig.VERSION_NAME, device, weatherPlace.autoName, updateStatusText(updateState),
-                ),
+                ).let { sections ->
+                    if (!BuildConfig.TWO_APP_HOME) sections else sections
+                        .filterNot { it.title == R.string.panels_section_home }
+                        .map { section ->
+                            section.copy(rows = section.rows.filterNot {
+                                it.id == SettingId.AppBackdrop || it.id == SettingId.TopShelf || it.id == SettingId.CheckUpdates
+                            })
+                        }
+                },
                 focusId = returnTo,
                 focusKey = focusKey,
                 onSelect = { id ->

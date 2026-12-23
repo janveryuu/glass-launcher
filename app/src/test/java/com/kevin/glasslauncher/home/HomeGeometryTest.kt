@@ -1,5 +1,7 @@
 package com.kevin.glasslauncher.home
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,6 +48,22 @@ class HomeGeometryTest {
                 modifier = Modifier.fillMaxSize(),
             )
         }
+    }
+
+    @Test
+    @Config(sdk = [28], qualifiers = "w960dp-h540dp-xhdpi")
+    fun twoAppDockCentersOnAndroidNineWithoutEmptySlots() {
+        val env = TileEnv(NoArt, DirectionTracker(), onLaunch = {}, onLongPress = { _, _, _ -> })
+        val focus = DockFocus()
+        rule.setContent {
+            Box(Modifier.fillMaxSize()) {
+                FixedDock(List(2, ::app), env, focus, Modifier.align(Alignment.BottomCenter))
+            }
+        }
+        val tiles = bounds(TestTags.DOCK_TILE)
+        assertEquals(2, tiles.size)
+        assertNear(480f, (tiles.first().left + tiles.last().right).value / 2, "dock center")
+        assertNear(HomeLayout.TileGap.value, (tiles.last().left - tiles.first().right).value, "gap")
     }
 
     private fun bounds(tag: String): List<DpRect> =

@@ -1,5 +1,6 @@
 package com.kevin.glasslauncher.apps
 
+import com.kevin.glasslauncher.BuildConfig
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
@@ -49,6 +50,16 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
     fun refresh() {
         scope.launch(Dispatchers.IO) {
             mutex.withLock {
+                if (BuildConfig.TWO_APP_HOME) {
+                    val allowed = setOf(YOUTUBE_TV, TCL_BROWSER)
+                    val candidates = mergeApps(
+                        query(Intent.CATEGORY_LEANBACK_LAUNCHER, true, allowed),
+                        query(Intent.CATEGORY_LAUNCHER, false, allowed),
+                        context.packageName,
+                    )
+                    _apps.value = selectTvApps(candidates)
+                    return@withLock
+                }
                 val real = mergeApps(
                     leanback = query(Intent.CATEGORY_LEANBACK_LAUNCHER, isLeanback = true),
                     launcher = query(Intent.CATEGORY_LAUNCHER, isLeanback = false),
@@ -61,9 +72,10 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
         }
     }
 
-    private fun query(category: String, isLeanback: Boolean): List<AppEntry> =
-        pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(category), 0).map { info ->
+    private fun query(category: String, isLeanback: Boolean, allowed: Set<String>? = null): List<AppEntry> =
+        pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(category), 0).mapNotNull { info ->
             val activity = info.activityInfo
+            if (allowed != null && activity.packageName !in allowed) return@mapNotNull null
             val flags = activity.applicationInfo.flags
             AppEntry(
                 activity.packageName,

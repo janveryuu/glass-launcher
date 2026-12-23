@@ -1,5 +1,6 @@
 package com.kevin.glasslauncher.data
 
+import com.kevin.glasslauncher.BuildConfig
 import android.content.Context
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
@@ -44,7 +45,7 @@ private object Keys {
 /** DataStore-backed [Prefs]. Every setter is a single atomic edit. */
 class LauncherPrefs(private val context: Context) {
     val prefs: Flow<Prefs> = context.dataStore.data.map { p ->
-        val d = Prefs()
+        val d = if (BuildConfig.TWO_APP_HOME) Prefs(wallpaperId = "alps-haze", rotation = Rotation.Off, weatherOn = false, homeSetupSeen = true) else Prefs()
         Prefs(
             favorites = p[Keys.favorites]?.let(::decodeList),
             hidden = p[Keys.hidden] ?: d.hidden,

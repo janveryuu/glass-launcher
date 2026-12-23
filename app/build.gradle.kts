@@ -21,6 +21,9 @@ android {
     defaultConfig {
         // Placeholder id: final name and package id are still open (spec, Open questions).
         applicationId = "com.kevin.glasslauncher"
+        val twoAppHome = providers.gradleProperty("twoAppHome").orNull == "true"
+        buildConfigField("boolean", "TWO_APP_HOME", twoAppHome.toString())
+        if (twoAppHome) applicationIdSuffix = ".duo"
         minSdk = 28
         targetSdk = 36
         versionCode = 4
@@ -54,6 +57,11 @@ android {
     testOptions {
         // Robolectric Compose layout tests (home geometry) need merged resources.
         unitTests.isIncludeAndroidResources = true
+        // Robolectric loads both Android 9 and 15 for the dock geometry tests.
+        unitTests.all {
+            it.maxHeapSize = "1536m"
+            it.forkEvery = 15
+        }
     }
 
     compileOptions {
