@@ -23,3 +23,9 @@ which is CC BY 4.0. The app shows each photo's credit in the wallpaper picker.
 To add a photo: keep it CC0, public domain or CC BY (no share-alike or non-commercial
 licences). Save it as a 1920x1080 JPEG at about quality 80, add a row here, and add an entry to
 `WallpaperCatalog.photos`.
+
+## Optional private wallpaper
+
+| File | Source | Usage |
+| --- | --- | --- |
+| 911-studio.jpg | [911 Turbo S, image 003](https://www.wsupercars.com/wallpapers/porsche/2026-porsche-911-turbo-s/) | Local personal build only. Image excluded from Git. |

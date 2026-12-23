@@ -18,7 +18,13 @@ android {
     namespace = "com.kevin.glasslauncher"
     compileSdk = 36
 
+    val studio = providers.gradleProperty("studioWallpaper").orNull == "true"
+    if (studio) {
+        require(file("private-assets/wallpapers/911-studio.jpg").isFile) { "Missing personal 4K wallpaper" }
+        sourceSets.getByName("main").assets.srcDir("private-assets")
+    }
     defaultConfig {
+        buildConfigField("boolean", "STUDIO_WALLPAPER", studio.toString())
         // Placeholder id: final name and package id are still open (spec, Open questions).
         applicationId = "com.kevin.glasslauncher"
         val twoAppHome = providers.gradleProperty("twoAppHome").orNull == "true"

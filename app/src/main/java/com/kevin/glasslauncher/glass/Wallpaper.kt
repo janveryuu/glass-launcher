@@ -51,7 +51,11 @@ object WallpaperFactory {
 
     // Photos keep their full 1920x1080: detail shows at half size, where gradients did not.
     private fun photo(info: WallpaperInfo.Photo, screenWidth: Int, screenHeight: Int, assets: AssetManager): Wallpaper? {
-        val options = BitmapFactory.Options().apply { inMutable = true }
+        val options = BitmapFactory.Options().apply {
+            inMutable = true
+            // Downsample during decoding to avoid allocating a 32 MiB UHD bitmap on the TV.
+            if (info.id == "911-studio") inSampleSize = 2
+        }
         val photo = try {
             assets.open(info.asset).use { BitmapFactory.decodeStream(it, null, options) }
         } catch (e: IOException) {

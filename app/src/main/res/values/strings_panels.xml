@@ -75,4 +75,5 @@
     <string name="panels_cannot_open">This TV can\'t open that screen.</string>
     <string name="panels_admin_needed">To let Glass put the TV to sleep, run this once from a computer with adb:</string>
     <string name="panels_admin_cmd" translatable="false">adb shell dpm set-active-admin com.kevin.glasslauncher/.controls.SleepAdminReceiver</string>
+    <string name="panels_wallpaper_cars">Cars</string>
 </resources>

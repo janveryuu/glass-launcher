@@ -25,3 +25,6 @@ tools/local.conf
 *.jks
 *.keystore
 keystore.properties
+
+# Personal wallpaper, never distributed with the source
+/app/private-assets/

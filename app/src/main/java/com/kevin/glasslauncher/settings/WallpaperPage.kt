@@ -155,7 +155,7 @@ private fun rememberThumbnail(photo: WallpaperInfo.Photo): ImageBitmap? {
     val assets = LocalContext.current.assets
     val thumb by produceState<ImageBitmap?>(null, photo.asset) {
         value = withContext(Dispatchers.IO) {
-            val options = BitmapFactory.Options().apply { inSampleSize = THUMB_SAMPLE }
+            val options = BitmapFactory.Options().apply { inSampleSize = if (photo.id == "911-studio") THUMB_SAMPLE * 2 else THUMB_SAMPLE }
             runCatching { assets.open(photo.asset).use { BitmapFactory.decodeStream(it, null, options) } }
                 .getOrNull()?.asImageBitmap()
         }

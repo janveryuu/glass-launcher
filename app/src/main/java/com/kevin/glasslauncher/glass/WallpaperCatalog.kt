@@ -1,6 +1,7 @@
 package com.kevin.glasslauncher.glass
 
 import androidx.annotation.StringRes
+import com.kevin.glasslauncher.BuildConfig
 import com.kevin.glasslauncher.R
 import com.kevin.glasslauncher.data.DEFAULT_WALLPAPER_ID
 
@@ -12,6 +13,7 @@ enum class WallpaperCategory(@StringRes val label: Int) {
     Night(R.string.panels_wallpaper_night),
     Mountains(R.string.panels_wallpaper_mountains),
     Space(R.string.panels_wallpaper_space),
+    Cars(R.string.panels_wallpaper_cars),
 }
 
 /** A built-in wallpaper: painted at runtime ([Painted]) or a bundled photo ([Photo]). */
@@ -20,7 +22,7 @@ sealed class WallpaperInfo(val id: String, val name: String, val category: Wallp
     class Painted(id: String, name: String, val base: Long, val colors: List<Long>) :
         WallpaperInfo(id, name, WallpaperCategory.Colors)
 
-    /** A 1920x1080 JPEG in assets/[asset]; [credit] is shown in the picker (licence terms). */
+    /** A 16:9 JPEG in assets/[asset]; [credit] is shown in the picker (licence terms). */
     class Photo(id: String, name: String, category: WallpaperCategory, val asset: String, val credit: String) :
         WallpaperInfo(id, name, category)
 }
@@ -49,7 +51,11 @@ object WallpaperCatalog {
         photo("earth-limb", "Low Orbit", WallpaperCategory.Space, "NASA / Kayla Barron, public domain"),
         photo("earth-clouds", "Cloud Sea", WallpaperCategory.Space, "NASA / ISS Expedition 34, public domain"),
         photo("carina-nebula", "Carina Nebula", WallpaperCategory.Space, "ESO/T. Preibisch, CC BY 4.0"),
-    )
+    ).let { bundled ->
+            if (BuildConfig.STUDIO_WALLPAPER) bundled + photo(
+                "911-studio", "911 Turbo S", WallpaperCategory.Cars, "Porsche via WSupercars (personal wallpaper)",
+            ) else bundled
+        }
 
     val all: List<WallpaperInfo> = painted + photos
 

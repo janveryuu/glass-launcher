@@ -37,3 +37,11 @@ adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c 
 ```
 
 Verify the stock home opens. App cleanup is independent of the APK. No package is removed by the launcher.
+
+## Optional Porsche background
+
+For the private TV build, put the 3840x2160 JPEG from the wallpaper credits at
+`app/private-assets/wallpapers/911-studio.jpg` and add `-PstudioWallpaper=true`
+to the two-app build command. Keep the image and resulting APK private. Android
+decodes the photo at 1920x1080. The wallpaper picker lists it under Cars.
+An explicitly saved selection takes precedence over the default.

@@ -45,7 +45,10 @@ private object Keys {
 /** DataStore-backed [Prefs]. Every setter is a single atomic edit. */
 class LauncherPrefs(private val context: Context) {
     val prefs: Flow<Prefs> = context.dataStore.data.map { p ->
-        val d = if (BuildConfig.TWO_APP_HOME) Prefs(wallpaperId = "alps-haze", rotation = Rotation.Off, weatherOn = false, homeSetupSeen = true) else Prefs()
+        val d = if (BuildConfig.TWO_APP_HOME) Prefs(
+            wallpaperId = if (BuildConfig.STUDIO_WALLPAPER) "911-studio" else "alps-haze",
+            rotation = Rotation.Off, weatherOn = false, homeSetupSeen = true,
+        ) else Prefs()
         Prefs(
             favorites = p[Keys.favorites]?.let(::decodeList),
             hidden = p[Keys.hidden] ?: d.hidden,
